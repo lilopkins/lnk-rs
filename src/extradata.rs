@@ -1,6 +1,6 @@
 use std::io::ErrorKind;
 
-use binrw::{BinRead, BinReaderExt};
+use binrw::BinRead;
 use encoding_rs::Encoding;
 use getset::Getters;
 #[allow(unused)]
@@ -133,7 +133,7 @@ impl BinRead for ExtraData {
     ) -> binrw::BinResult<Self> {
         let mut blocks = Vec::new();
         loop {
-            let block_size: u32 = match reader.read_le() {
+            let block_size: u32 = match binrw::BinReaderExt::read_le(reader) {
                 Ok(block_size) => block_size,
                 Err(binrw::Error::Io(why)) => {
                     if why.kind() == ErrorKind::UnexpectedEof {
@@ -148,7 +148,8 @@ impl BinRead for ExtraData {
             if block_size == 0 {
                 break;
             } else {
-                let block: ExtraDataBlock = reader.read_le_args((block_size, args.0))?;
+                let block: ExtraDataBlock =
+                    binrw::BinReaderExt::read_le_args(reader, (block_size, args.0))?;
                 blocks.push(block);
             }
         }

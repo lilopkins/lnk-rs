@@ -8,10 +8,9 @@ macro_rules! binread_flags {
                 endian: binrw::Endian,
                 _args: Self::Args<'_>,
             ) -> binrw::BinResult<Self> {
-                use binrw::BinReaderExt;
                 let raw: $repr = match endian {
-                    binrw::Endian::Big => reader.read_be()?,
-                    binrw::Endian::Little => reader.read_le()?,
+                    binrw::Endian::Big => binrw::BinReaderExt::read_be(reader)?,
+                    binrw::Endian::Little => binrw::BinReaderExt::read_le(reader)?,
                 };
 
                 match Self::from_bits(raw) {

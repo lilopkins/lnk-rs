@@ -33,7 +33,6 @@
 //!
 //! > **IMPORTANT!**: Writing capability is currently in a very early stage and probably won't work!
 
-use binrw::BinReaderExt;
 use getset::{Getters, MutGetters};
 #[allow(unused)]
 use log::{debug, error, info, trace, warn};
@@ -329,8 +328,7 @@ impl ShellLink {
         let mut reader = BufReader::new(File::open(path)?);
         trace!("Reading file.");
 
-        let shell_link_header: ShellLinkHeader = reader
-            .read_le()
+        let shell_link_header: ShellLinkHeader = binrw::BinReaderExt::read_le(&mut reader)
             .map_err(|be| Error::while_parsing("ShellLinkHeader", be))?;
         debug!("Shell header: {:#?}", shell_link_header);
 
@@ -341,8 +339,7 @@ impl ShellLink {
                 "A LinkTargetIDList is marked as present. Parsing now at position 0x{:0x}",
                 reader.stream_position()?
             );
-            let list: LinkTargetIdList = reader
-                .read_le()
+            let list: LinkTargetIdList = binrw::BinReaderExt::read_le(&mut reader)
                 .map_err(|be| Error::while_parsing("LinkTargetIdList", be))?;
             debug!("LinkTargetIDList: {:#?}", list);
             linktarget_id_list = Some(list);
@@ -355,8 +352,7 @@ impl ShellLink {
                 "LinkInfo is marked as present. Parsing now at position 0x{:0x}",
                 reader.stream_position().unwrap()
             );
-            let info: LinkInfo = reader
-                .read_le_args((encoding,))
+            let info: LinkInfo = binrw::BinReaderExt::read_le_args(&mut reader, (encoding,))
                 .map_err(|be| Error::while_parsing("LinkInfo", be))?;
             debug!("{:#?}", info);
             debug_assert_eq!(
@@ -370,17 +366,16 @@ impl ShellLink {
             "reading StringData at 0x{:08x}",
             reader.stream_position().unwrap()
         );
-        let string_data: StringData = reader
-            .read_le_args((link_flags, encoding))
-            .map_err(|be| Error::while_parsing("StringData", be))?;
+        let string_data: StringData =
+            binrw::BinReaderExt::read_le_args(&mut reader, (link_flags, encoding))
+                .map_err(|be| Error::while_parsing("StringData", be))?;
         debug!("{:#?}", string_data);
 
         debug!(
             "reading ExtraData at 0x{:08x}",
             reader.stream_position().unwrap()
         );
-        let extra_data: ExtraData = reader
-            .read_le_args((encoding,))
+        let extra_data: ExtraData = binrw::BinReaderExt::read_le_args(&mut reader, (encoding,))
             .map_err(|be| Error::while_parsing("ExtraData", be))?;
 
         let encoding = if shell_link_header

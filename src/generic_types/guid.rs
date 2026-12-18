@@ -79,7 +79,7 @@ impl Serialize for Guid {
 mod tests {
     use std::io::Cursor;
 
-    use binrw::{BinReaderExt, BinWrite};
+    use binrw::BinWrite;
     use uuid::uuid;
 
     use super::Guid;
@@ -91,7 +91,7 @@ mod tests {
 
         input.write_be(&mut cursor).unwrap();
         cursor.set_position(0);
-        let output: Guid = cursor.read_be().unwrap();
+        let output: Guid = binrw::BinReaderExt::read_be(&mut cursor).unwrap();
         assert_eq!(input, output);
     }
 
@@ -102,7 +102,7 @@ mod tests {
 
         input.write_le(&mut cursor).unwrap();
         cursor.set_position(0);
-        let output: Guid = cursor.read_le().unwrap();
+        let output: Guid = binrw::BinReaderExt::read_le(&mut cursor).unwrap();
         assert_eq!(input, output);
     }
 }

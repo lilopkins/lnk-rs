@@ -1,6 +1,6 @@
 use std::fmt;
 
-use binrw::{BinRead, BinReaderExt, BinWrite};
+use binrw::{BinRead, BinWrite};
 use jiff::{
     civil::{date, DateTime},
     ToSpan,
@@ -29,7 +29,7 @@ impl BinRead for FileTime {
         _endian: binrw::Endian,
         _args: Self::Args<'_>,
     ) -> binrw::BinResult<Self> {
-        let raw: u64 = reader.read_le()?;
+        let raw: u64 = binrw::BinReaderExt::read_le(reader)?;
         Ok(Self(raw))
     }
 }
@@ -106,7 +106,7 @@ impl From<FileTime> for u64 {
 mod tests {
     use std::io::Cursor;
 
-    use binrw::{BinReaderExt, BinWrite};
+    use binrw::BinWrite;
 
     use super::FileTime;
 
@@ -117,7 +117,7 @@ mod tests {
 
         input.write_be(&mut cursor).unwrap();
         cursor.set_position(0);
-        let output: FileTime = cursor.read_be().unwrap();
+        let output: FileTime = binrw::BinReaderExt::read_be(&mut cursor).unwrap();
         assert_eq!(input.0, output.0);
     }
 
@@ -128,7 +128,7 @@ mod tests {
 
         input.write_le(&mut cursor).unwrap();
         cursor.set_position(0);
-        let output: FileTime = cursor.read_le().unwrap();
+        let output: FileTime = binrw::BinReaderExt::read_le(&mut cursor).unwrap();
         assert_eq!(input.0, output.0);
     }
 
