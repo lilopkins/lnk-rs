@@ -1,4 +1,4 @@
-use binrw::{BinRead, BinReaderExt, NullWideString};
+use binrw::{BinRead, NullWideString};
 use core::fmt::Display;
 
 use crate::StringEncoding;
@@ -19,7 +19,7 @@ impl BinRead for NullTerminatedString {
             StringEncoding::CodePage(default_codepage) => {
                 let mut buffer = Vec::new();
                 loop {
-                    let c: u8 = reader.read_le()?;
+                    let c: u8 = binrw::BinReaderExt::read_le(reader)?;
                     if c == 0 {
                         break;
                     } else {
@@ -38,7 +38,7 @@ impl BinRead for NullTerminatedString {
                 Ok(Self(cow.to_string()))
             }
             StringEncoding::Unicode => {
-                let s: NullWideString = reader.read_le()?;
+                let s: NullWideString = binrw::BinReaderExt::read_le(reader)?;
                 Ok(Self(s.to_string()))
             }
         }

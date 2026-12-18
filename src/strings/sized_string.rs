@@ -1,4 +1,4 @@
-use binrw::{BinReaderExt, BinResult};
+use binrw::BinResult;
 use encoding_rs::{Encoding, UTF_16LE};
 use log::trace;
 
@@ -16,7 +16,7 @@ pub fn parse_sized_string(
 ) -> BinResult<Option<String>> {
     if link_flags.contains(expected_flag) {
         log::trace!("reading string at {}", reader.stream_position()?);
-        let count_characters: u16 = reader.read_le()?;
+        let count_characters: u16 = binrw::BinReaderExt::read_le(reader)?;
         trace!(
             "reading sized string of size '{count_characters}' at 0x{:08x}",
             reader.stream_position()?

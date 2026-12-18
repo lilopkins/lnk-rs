@@ -1,4 +1,4 @@
-use binrw::{BinRead, BinReaderExt};
+use binrw::BinRead;
 use getset::Getters;
 use log::trace;
 use serde::Serialize;
@@ -37,7 +37,7 @@ impl BinRead for IdList {
                 });
             }
 
-            let item_id: ItemID = reader.read_le()?;
+            let item_id: ItemID = binrw::BinReaderExt::read_le(reader)?;
 
             // if the item has a size of zero, then this
             // is the terminator
