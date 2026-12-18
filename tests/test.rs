@@ -1,8 +1,8 @@
 const TEST_FILE_NAME: &str = "tests/data/test.lnk";
 const TEST_BLANK_FILE_NAME: &str = "tests/data/blank.txt";
 
-use chrono::NaiveDate;
 use encoding::WINDOWS_1252;
+use jiff::civil::date;
 use lnk::*;
 #[allow(unused)]
 use log::{debug, error, info, trace, warn};
@@ -33,17 +33,17 @@ fn test_lnk_header() {
 
     assert_eq!(
         shortcut.header().creation_time().datetime().date(),
-        NaiveDate::from_ymd_opt(2008, 9, 12).unwrap(),
+        date(2008, 9, 12),
         "Creation time should be parsed correctly"
     );
     assert_eq!(
         shortcut.header().access_time().datetime().date(),
-        NaiveDate::from_ymd_opt(2008, 9, 12).unwrap(),
+        date(2008, 9, 12),
         "Access time should be parsed correctly"
     );
     assert_eq!(
         shortcut.header().write_time().datetime().date(),
-        NaiveDate::from_ymd_opt(2008, 9, 12).unwrap(),
+        date(2008, 9, 12),
         "Write time should be parsed correctly"
     );
 

@@ -1,6 +1,6 @@
 [package]
 name = "lnk"
-version = "0.6.5"
+version = "0.7.0"
 authors = [
     "Lily Hopkins <lily@hpkns.uk>",
     "Simon Buchan <simon.buchan.nz@gmail.com>",
@@ -12,11 +12,16 @@ license = "MIT"
 repository = "https://github.com/lilopkins/lnk-rs"
 rust-version = "1.85"
 
+[[bin]]
+name = "lnk2json"
+path = "src/bin/lnk2json/main.rs"
+required-features = ["lnk2json"]
+
 [features]
 default = ["serde"]
 binwrite = ["dep:stability"]
 unstable-save = []
-serde = ["dep:serde", "dep:serde_json", "bitflags/serde"]
+serde = ["dep:serde", "bitflags/serde"]
 lnk2json = [
     "serde",
     "dep:clap",
@@ -26,10 +31,32 @@ lnk2json = [
     "dep:anyhow",
 ]
 
-[[bin]]
-name = "lnk2json"
-path = "src/bin/lnk2json/main.rs"
-required-features = ["lnk2json"]
+[dependencies]
+anyhow = { version = "1.0", optional = true }
+binrw = "0.15"
+bitflags = "2.9"
+clap = { version = "4", features = [
+    "derive",
+    "wrap_help",
+    "cargo",
+], optional = true }
+clap-verbosity-flag = { version = "3.0.2", optional = true }
+clio = { version = "0.3", features = ["clap-parse"], optional = true }
+encoding_rs = "0.8"
+getset = "0.1"
+jiff = "1.1.1"
+log = "0.4.11"
+num-derive = "0.5.1"
+num-traits = "0.2.19"
+serde = { version = "1.0", features = ["derive"], optional = true }
+simplelog = { version = "0.12", optional = true }
+stability = { version = "0.2.1", optional = true }
+substring = "1.4"
+thiserror = "2.0"
+uuid = "1.7"
+
+[dev-dependencies]
+pretty_env_logger = "0.6.0"
 
 [[example]]
 name = "create_lnk"
@@ -40,35 +67,3 @@ required-features = ["binwrite"]
 name = "create-read-blank"
 path = "tests/create-read-blank.rs"
 required-features = ["binwrite"]
-
-[dependencies]
-log = "0.4.11"
-bitflags = "2.9"
-chrono = "0.4.23"
-binrw = "0.15"
-getset = "0.1"
-thiserror = "2.0"
-encoding_rs = "0.8"
-uuid = "1.7"
-winstructs = "0.3"
-substring = "1.4"
-
-serde = { version = "1.0", features = ["derive"], optional = true }
-serde_json = { version = "1", optional = true }
-
-clap = { version = "4", features = [
-    "derive",
-    "wrap_help",
-    "cargo",
-], optional = true }
-simplelog = { version = "0.12", optional = true }
-clap-verbosity-flag = { version = "3.0.2", optional = true }
-clio = { version = "0.3", features = ["clap-parse"], optional = true }
-anyhow = { version = "1.0", optional = true }
-
-stability = { version = "0.2.1", optional = true }
-num-traits = "0.2.19"
-num-derive = "0.4.2"
-
-[dev-dependencies]
-pretty_env_logger = "0.5.0"

@@ -1,17 +1,19 @@
 use std::fmt;
 
 use binrw::{BinRead, BinReaderExt, BinWrite};
-use chrono::NaiveDateTime;
+use jiff::{
+    civil::{date, DateTime},
+    ToSpan,
+};
 
 #[cfg(feature = "serde")]
 use serde::Serialize;
-use winstructs::timestamp::WinTimestamp;
 
 /// The FILETIME structure is a 64-bit value that represents the number of
 /// 100-nanosecond intervals that have elapsed since January 1, 1601,
 /// Coordinated Universal Time (UTC).
 #[derive(Clone)]
-pub struct FileTime(WinTimestamp, u64);
+pub struct FileTime(u64);
 
 impl fmt::Debug for FileTime {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -27,16 +29,8 @@ impl BinRead for FileTime {
         _endian: binrw::Endian,
         _args: Self::Args<'_>,
     ) -> binrw::BinResult<Self> {
-        let pos = reader.stream_position()?;
         let raw: u64 = reader.read_le()?;
-
-        match WinTimestamp::new(&raw.to_le_bytes()) {
-            Ok(timestamp) => Ok(Self(timestamp, raw)),
-            Err(why) => Err(binrw::Error::AssertFail {
-                pos,
-                message: format!("{why}"),
-            }),
-        }
+        Ok(Self(raw))
     }
 }
 
@@ -49,7 +43,7 @@ impl BinWrite for FileTime {
         _endian: binrw::Endian,
         _args: Self::Args<'_>,
     ) -> binrw::BinResult<()> {
-        self.1.write_le(writer)
+        self.0.write_le(writer)
     }
 }
 
@@ -65,8 +59,15 @@ impl Serialize for FileTime {
 
 impl FileTime {
     /// Convert the `FileTime` object to a [[]]
-    pub fn datetime(&self) -> NaiveDateTime {
-        self.0.to_datetime().naive_utc()
+    ///
+    /// # Panics
+    ///
+    /// Panics if the timestamp is so far in the future that a it cannot be converted to a signed integer.
+    pub fn datetime(&self) -> DateTime {
+        let nanos_since_windows_epoch = i64::try_from(self.0)
+            .expect("windows timestamp sets the first bit (i.e. cannot convert to i64)");
+        let windows_epoch = date(1601, 1, 1).at(0, 0, 0, 0);
+        windows_epoch + (nanos_since_windows_epoch / 10).microseconds()
     }
 
     /*
@@ -80,8 +81,7 @@ impl FileTime {
 impl Default for FileTime {
     fn default() -> Self {
         let raw = 0u64;
-        let timestamp = WinTimestamp::new(&raw.to_le_bytes()).unwrap();
-        Self(timestamp, raw)
+        Self(raw)
     }
 }
 
@@ -98,7 +98,7 @@ impl From<NaiveDateTime> for FileTime {
 
 impl From<FileTime> for u64 {
     fn from(val: FileTime) -> Self {
-        val.1
+        val.0
     }
 }
 
@@ -107,7 +107,6 @@ mod tests {
     use std::io::Cursor;
 
     use binrw::{BinReaderExt, BinWrite};
-    use winstructs::timestamp::WinTimestamp;
 
     use super::FileTime;
 
@@ -119,8 +118,7 @@ mod tests {
         input.write_be(&mut cursor).unwrap();
         cursor.set_position(0);
         let output: FileTime = cursor.read_be().unwrap();
-        assert_eq!(input.0.to_datetime(), output.0.to_datetime());
-        assert_eq!(input.1, output.1);
+        assert_eq!(input.0, output.0);
     }
 
     #[test]
@@ -131,13 +129,11 @@ mod tests {
         input.write_le(&mut cursor).unwrap();
         cursor.set_position(0);
         let output: FileTime = cursor.read_le().unwrap();
-        assert_eq!(input.0.to_datetime(), output.0.to_datetime());
-        assert_eq!(input.1, output.1);
+        assert_eq!(input.0, output.0);
     }
 
     fn test_data() -> FileTime {
         let raw = 123456789000u64;
-        let timestamp = WinTimestamp::new(&raw.to_le_bytes()).unwrap();
-        FileTime(timestamp, raw)
+        FileTime(raw)
     }
 }

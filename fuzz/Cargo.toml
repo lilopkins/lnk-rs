@@ -10,7 +10,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 binread = "2"
-binrw = "0.14"
+binrw = "0.15"
 
 [dependencies.lnk]
 path = ".."
